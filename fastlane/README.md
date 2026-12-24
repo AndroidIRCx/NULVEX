@@ -23,7 +23,7 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 
 Build & upload a Release AAB to the Internal testing track
 
-Options: skip_bump:true | code_only:true | promote:<code> | skip_upload:true | skip_push:true
+Options: skip_bump:true | code_only:true | promote:<code> | from:<track> | skip_upload:true | skip_push:true
 
 ### android closed
 
@@ -33,7 +33,7 @@ Options: skip_bump:true | code_only:true | promote:<code> | skip_upload:true | s
 
 Build & upload a Release AAB to Closed testing (Alpha)
 
-Options: skip_bump:true | code_only:true | promote:<code> | skip_upload:true | skip_push:true
+Options: skip_bump:true | code_only:true | promote:<code> | from:<track> | skip_upload:true | skip_push:true
 
 ### android production
 
@@ -43,7 +43,7 @@ Options: skip_bump:true | code_only:true | promote:<code> | skip_upload:true | s
 
 Build & upload a Release AAB to Production
 
-Options: skip_bump:true | code_only:true | promote:<code> | skip_upload:true | skip_push:true
+Options: skip_bump:true | code_only:true | promote:<code> | from:<track> | skip_upload:true | skip_push:true
 
 ### android internal_share
 
