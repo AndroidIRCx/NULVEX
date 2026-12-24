@@ -3,6 +3,7 @@ buildscript {
     val androidGradlePluginVersion = "9.3.1"
     val patchedBouncyCastleVersion = "1.87"
     val patchedNettyVersion = "4.2.22.Final"
+    val patchedGuavaVersion = "33.8.0-jre"
     val bouncyCastleBuildscriptModules = setOf(
         "bcpkix-jdk18on",
         "bcprov-jdk18on",
@@ -43,6 +44,7 @@ buildscript {
             force("org.bouncycastle:bcpkix-jdk18on:$patchedBouncyCastleVersion")
             force("org.bouncycastle:bcprov-jdk18on:$patchedBouncyCastleVersion")
             force("org.bouncycastle:bcutil-jdk18on:$patchedBouncyCastleVersion")
+            force("com.google.guava:guava:$patchedGuavaVersion")
             force("io.netty:netty-buffer:$patchedNettyVersion")
             force("io.netty:netty-codec:$patchedNettyVersion")
             force("io.netty:netty-codec-compression:$patchedNettyVersion")
@@ -70,6 +72,11 @@ subprojects {
             if (requested.group == "io.netty") {
                 useVersion("4.2.22.Final")
                 because("Keep GitHub dependency graph and Gradle resolution on patched Netty versions")
+            }
+            if (requested.group == "com.google.guava" && requested.name == "guava") {
+                // Build tools (lint, KSP, test platform) ask for -jre, the app for -android.
+                useVersion(if (requested.version.orEmpty().endsWith("-android")) "33.8.0-android" else "33.8.0-jre")
+                because("Keep build tool classpaths on patched Guava (CVE-2026-102554)")
             }
             if (requested.group == "org.bouncycastle") {
                 useVersion("1.87")
