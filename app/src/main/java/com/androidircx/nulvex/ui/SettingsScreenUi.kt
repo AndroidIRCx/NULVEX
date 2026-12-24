@@ -73,6 +73,7 @@ import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Search
@@ -115,7 +116,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.layout.ContentScale
@@ -254,14 +254,21 @@ internal fun SettingsScreen(
     val onSurface = MaterialTheme.colorScheme.onSurface
     val clipboard = androidx.compose.ui.platform.LocalClipboard.current
     val scope = rememberCoroutineScope()
-    var decoyPin by remember { mutableStateOf("") }
-    var confirmPin by remember { mutableStateOf("") }
-    var decoyBiometricPin by remember { mutableStateOf("") }
+    val decoyPinState = remember { TextFieldState() }
+    var decoyPin by decoyPinState
+    val confirmPinState = remember { TextFieldState() }
+    var confirmPin by confirmPinState
+    val decoyBiometricPinState = remember { TextFieldState() }
+    var decoyBiometricPin by decoyBiometricPinState
     val pinMismatch = decoyPin.isNotEmpty() && confirmPin.isNotEmpty() && decoyPin != confirmPin
-    var currentPin by remember { mutableStateOf("") }
-    var newPin by remember { mutableStateOf("") }
-    var confirmNewPin by remember { mutableStateOf("") }
-    var biometricPin by remember { mutableStateOf("") }
+    val currentPinState = remember { TextFieldState() }
+    var currentPin by currentPinState
+    val newPinState = remember { TextFieldState() }
+    var newPin by newPinState
+    val confirmNewPinState = remember { TextFieldState() }
+    var confirmNewPin by confirmNewPinState
+    val biometricPinState = remember { TextFieldState() }
+    var biometricPin by biometricPinState
     var fingerprintTargetVault by remember { mutableStateOf("real") }
     val realPinMismatch = newPin.isNotEmpty() && confirmNewPin.isNotEmpty() && newPin != confirmNewPin
     var settingsSearch by remember { mutableStateOf("") }
@@ -273,8 +280,10 @@ internal fun SettingsScreen(
     var selectedBackupRecordId by remember { mutableStateOf("") }
     var restoreMerge by remember { mutableStateOf(true) }
     var keyManagerExportEncrypted by remember { mutableStateOf(true) }
-    var keyManagerPassword by remember { mutableStateOf("") }
-    var keyManagerImportPassword by remember { mutableStateOf("") }
+    val keyManagerPasswordState = remember { TextFieldState() }
+    var keyManagerPassword by keyManagerPasswordState
+    val keyManagerImportPasswordState = remember { TextFieldState() }
+    var keyManagerImportPassword by keyManagerImportPasswordState
     var keyManagerApiRestoreId by remember { mutableStateOf("") }
     var keyShareDialog by remember { mutableStateOf(false) }
     var keyQrPayload by remember { mutableStateOf<String?>(null) }
@@ -285,9 +294,12 @@ internal fun SettingsScreen(
     var confirmDeleteBackupId by remember { mutableStateOf<String?>(null) }
     var lastHandledStatus by remember { mutableStateOf("") }
     var showKeyRotationWizard by remember { mutableStateOf(false) }
-    var krOldPin by remember { mutableStateOf("") }
-    var krNewPin by remember { mutableStateOf("") }
-    var krConfirmPin by remember { mutableStateOf("") }
+    val krOldPinState = remember { TextFieldState() }
+    var krOldPin by krOldPinState
+    val krNewPinState = remember { TextFieldState() }
+    var krNewPin by krNewPinState
+    val krConfirmPinState = remember { TextFieldState() }
+    var krConfirmPin by krConfirmPinState
     val settingsScroll = rememberScrollState()
     val normalizedQuery = settingsSearch.trim().lowercase()
 
@@ -759,17 +771,14 @@ internal fun SettingsScreen(
                         }
                         Spacer(modifier = Modifier.height(8.dp))
                     }
-                    OutlinedTextField(
-                        value = biometricPin,
-                        onValueChange = { biometricPin = it },
+                    OutlinedSecretField(
+                        state = biometricPinState,
                         label = {
                             Text(
                                 if (fingerprintTargetVault == "decoy") tx("Decoy PIN to enable")
                                 else tx("Current PIN to enable")
                             )
                         },
-                        singleLine = true,
-                        visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.NumberPassword,
                             imeAction = ImeAction.Done,
@@ -888,12 +897,9 @@ internal fun SettingsScreen(
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
-                OutlinedTextField(
-                    value = currentPin,
-                    onValueChange = { currentPin = it },
+                OutlinedSecretField(
+                    state = currentPinState,
                     label = { Text(tx("Current PIN")) },
-                    singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.NumberPassword,
                         imeAction = ImeAction.Next,
@@ -902,12 +908,9 @@ internal fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(modifier = Modifier.height(8.dp))
-                OutlinedTextField(
-                    value = newPin,
-                    onValueChange = { newPin = it },
+                OutlinedSecretField(
+                    state = newPinState,
                     label = { Text(tx("New PIN")) },
-                    singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.NumberPassword,
                         imeAction = ImeAction.Next,
@@ -916,12 +919,9 @@ internal fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(modifier = Modifier.height(8.dp))
-                OutlinedTextField(
-                    value = confirmNewPin,
-                    onValueChange = { confirmNewPin = it },
+                OutlinedSecretField(
+                    state = confirmNewPinState,
                     label = { Text(tx("Confirm new PIN")) },
-                    singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.NumberPassword,
                         imeAction = ImeAction.Done,
@@ -1106,12 +1106,9 @@ internal fun SettingsScreen(
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
-                OutlinedTextField(
-                    value = decoyPin,
-                    onValueChange = { decoyPin = it },
+                OutlinedSecretField(
+                    state = decoyPinState,
                     label = { Text(if (state.isDecoyEnabled) tx("New decoy PIN") else tx("Set decoy PIN")) },
-                    singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.NumberPassword,
                         imeAction = ImeAction.Next,
@@ -1120,12 +1117,9 @@ internal fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(modifier = Modifier.height(8.dp))
-                OutlinedTextField(
-                    value = confirmPin,
-                    onValueChange = { confirmPin = it },
+                OutlinedSecretField(
+                    state = confirmPinState,
                     label = { Text(tx("Confirm decoy PIN")) },
-                    singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.NumberPassword,
                         imeAction = ImeAction.Done,
@@ -1188,12 +1182,9 @@ internal fun SettingsScreen(
                     }
                     if (!state.decoyBiometricEnabled) {
                         Spacer(modifier = Modifier.height(8.dp))
-                        OutlinedTextField(
-                            value = decoyBiometricPin,
-                            onValueChange = { decoyBiometricPin = it },
+                        OutlinedSecretField(
+                            state = decoyBiometricPinState,
                             label = { Text(tx("Decoy PIN (to enroll fingerprint)")) },
-                            singleLine = true,
-                            visualTransformation = PasswordVisualTransformation(),
                             keyboardOptions = KeyboardOptions(
                                 keyboardType = KeyboardType.NumberPassword,
                                 imeAction = ImeAction.Done,
@@ -1348,12 +1339,9 @@ internal fun SettingsScreen(
                 }
                 if (keyManagerExportEncrypted) {
                     Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedTextField(
-                        value = keyManagerPassword,
-                        onValueChange = { keyManagerPassword = it },
+                    OutlinedSecretField(
+                        state = keyManagerPasswordState,
                         label = { Text(tx("Export password")) },
-                        singleLine = true,
-                        visualTransformation = PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -1382,12 +1370,9 @@ internal fun SettingsScreen(
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
-                OutlinedTextField(
-                    value = keyManagerImportPassword,
-                    onValueChange = { keyManagerImportPassword = it },
+                OutlinedSecretField(
+                    state = keyManagerImportPasswordState,
                     label = { Text(tx("Import password (if file encrypted)")) },
-                    singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -1940,12 +1925,9 @@ internal fun SettingsScreen(
                             modifier = Modifier.align(Alignment.CenterHorizontally))
                     }
                     else -> {
-                        OutlinedTextField(
-                            value = krOldPin,
-                            onValueChange = { krOldPin = it },
+                        OutlinedSecretField(
+                            state = krOldPinState,
                             label = { Text(tx("Current PIN")) },
-                            singleLine = true,
-                            visualTransformation = PasswordVisualTransformation(),
                             keyboardOptions = KeyboardOptions(
                                 keyboardType = KeyboardType.NumberPassword,
                                 imeAction = ImeAction.Next,
@@ -1954,12 +1936,9 @@ internal fun SettingsScreen(
                             modifier = Modifier.fillMaxWidth()
                         )
                         Spacer(modifier = Modifier.height(8.dp))
-                        OutlinedTextField(
-                            value = krNewPin,
-                            onValueChange = { krNewPin = it },
+                        OutlinedSecretField(
+                            state = krNewPinState,
                             label = { Text(tx("New PIN")) },
-                            singleLine = true,
-                            visualTransformation = PasswordVisualTransformation(),
                             keyboardOptions = KeyboardOptions(
                                 keyboardType = KeyboardType.NumberPassword,
                                 imeAction = ImeAction.Next,
@@ -1968,12 +1947,9 @@ internal fun SettingsScreen(
                             modifier = Modifier.fillMaxWidth()
                         )
                         Spacer(modifier = Modifier.height(8.dp))
-                        OutlinedTextField(
-                            value = krConfirmPin,
-                            onValueChange = { krConfirmPin = it },
+                        OutlinedSecretField(
+                            state = krConfirmPinState,
                             label = { Text(tx("Confirm new PIN")) },
-                            singleLine = true,
-                            visualTransformation = PasswordVisualTransformation(),
                             keyboardOptions = KeyboardOptions(
                                 keyboardType = KeyboardType.NumberPassword,
                                 imeAction = ImeAction.Done,

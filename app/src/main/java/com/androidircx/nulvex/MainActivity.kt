@@ -1345,7 +1345,7 @@ class MainActivity : AppCompatActivity() {
             else -> BillingPurchaseState.UNSPECIFIED
         }
         return BillingPurchaseInfo(
-            products = products,
+            products = productsList.map { it.productId },
             state = state,
             isAcknowledged = isAcknowledged,
             purchaseToken = purchaseToken

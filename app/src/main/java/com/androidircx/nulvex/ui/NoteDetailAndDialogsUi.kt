@@ -73,6 +73,8 @@ import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Search
@@ -115,7 +117,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.layout.ContentScale
@@ -239,7 +240,8 @@ internal fun NoteDetailScreen(
         return
     }
     var isEditing by remember { mutableStateOf(false) }
-    var editTitle by remember(note.id) { mutableStateOf(note.title) }
+    val editTitleState = remember(note.id) { TextFieldState(note.title) }
+    var editTitle by editTitleState
     var editText by remember(note.id) { mutableStateOf(note.text) }
     var editLabels by remember(note.id) { mutableStateOf(note.labels) }
     var newLabel by remember { mutableStateOf("") }
@@ -422,13 +424,12 @@ internal fun NoteDetailScreen(
                 if (isEditing) {
                     // Editable title (Google Keep style), same as the create screen.
                     BasicTextField(
-                        value = editTitle,
-                        onValueChange = { editTitle = it },
-                        singleLine = true,
+                        state = editTitleState,
+                        lineLimits = TextFieldLineLimits.SingleLine,
                         textStyle = MaterialTheme.typography.titleLarge.copy(color = onSurface),
                         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                         modifier = Modifier.weight(1f),
-                        decorationBox = { innerTextField ->
+                        decorator = { innerTextField ->
                             if (editTitle.isEmpty()) {
                                 Text(
                                     tx("Title"),
@@ -1155,7 +1156,8 @@ internal fun PendingImportDialog(
     val onSurface = MaterialTheme.colorScheme.onSurface
     var selectedKeyId by remember { mutableStateOf(state.sharedKeys.firstOrNull()?.id ?: "") }
     var mergeMode by remember { mutableStateOf(true) }
-    var password by remember { mutableStateOf("") }
+    val passwordState = remember { TextFieldState() }
+    var password by passwordState
     var showKeyMenu by remember { mutableStateOf(false) }
     val selectedKeyLabel = state.sharedKeys.firstOrNull { it.id == selectedKeyId }?.label
         ?: state.sharedKeys.firstOrNull()?.label
@@ -1192,13 +1194,10 @@ internal fun PendingImportDialog(
                 }
                 if (isKeysFile || isRemoteKeysFile) {
                     Text(tx("Enter password if the file was exported with encryption. Leave blank for unencrypted exports."), color = onSurface)
-                    OutlinedTextField(
-                        value = password,
-                        onValueChange = { password = it },
+                    OutlinedSecretField(
+                        state = passwordState,
                         label = { Text(tx("Password (optional)")) },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation()
+                        modifier = Modifier.fillMaxWidth()
                     )
                 } else if (noKeys) {
                     Text(tx("No keys available. Go to Settings → Keys Manager to import a shared key first."), color = Ember)

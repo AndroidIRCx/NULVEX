@@ -73,6 +73,7 @@ import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Search
@@ -115,7 +116,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.layout.ContentScale
@@ -546,11 +546,14 @@ internal fun SetupScreen(
     onSetup: (String, String?, Boolean) -> Unit
 ) {
     val onSurface = MaterialTheme.colorScheme.onSurface
-    var pin by remember { mutableStateOf("") }
-    var confirm by remember { mutableStateOf("") }
+    val pinState = remember { TextFieldState() }
+    var pin by pinState
+    val confirmState = remember { TextFieldState() }
+    var confirm by confirmState
     var decoyEnabled by remember { mutableStateOf(false) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
-    var decoyPin by remember { mutableStateOf("") }
+    val decoyPinState = remember { TextFieldState() }
+    var decoyPin by decoyPinState
     var enableBiometric by remember { mutableStateOf(false) }
 
     Surface(
@@ -566,12 +569,9 @@ internal fun SetupScreen(
         ) {
             Text(tx("Create your vault"), style = MaterialTheme.typography.titleLarge, color = onSurface)
             Spacer(modifier = Modifier.height(12.dp))
-            OutlinedTextField(
-                value = pin,
-                onValueChange = { pin = it },
+            OutlinedSecretField(
+                state = pinState,
                 label = { Text(tx("Primary PIN")) },
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.NumberPassword,
                     imeAction = ImeAction.Next,
@@ -579,12 +579,9 @@ internal fun SetupScreen(
                 )
             )
             Spacer(modifier = Modifier.height(10.dp))
-            OutlinedTextField(
-                value = confirm,
-                onValueChange = { confirm = it },
+            OutlinedSecretField(
+                state = confirmState,
                 label = { Text(tx("Confirm PIN")) },
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.NumberPassword,
                     imeAction = ImeAction.Done,
@@ -598,12 +595,9 @@ internal fun SetupScreen(
             }
             if (decoyEnabled) {
                 Spacer(modifier = Modifier.height(8.dp))
-                OutlinedTextField(
-                    value = decoyPin,
-                    onValueChange = { decoyPin = it },
+                OutlinedSecretField(
+                    state = decoyPinState,
                     label = { Text(tx("Decoy PIN")) },
-                    singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.NumberPassword,
                         imeAction = ImeAction.Done,
