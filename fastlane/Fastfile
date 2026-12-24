@@ -13,6 +13,7 @@ platform :android do
   #                        (no rebuild, no upload of a new AAB, no bump — just moves
   #                         the existing release; use this to send an existing build
   #                         to a higher track without changing its version)
+  #   from:        track the promoted build is on now (default "internal")
   #   skip_upload: true  → build (and bump, unless skipped) but don't upload to Play
   #   skip_push:   true  → commit the version bump locally but don't push to git
   private_lane :release_to_play do |options|
@@ -22,13 +23,18 @@ platform :android do
     skip_upload = options.fetch(:skip_upload, false)
     skip_push   = options.fetch(:skip_push, false)
     promote     = options[:promote]
+    from        = options.fetch(:from, "internal").to_s
 
     # ── Promote mode: move an already-uploaded build to `track`. No rebuild / no bump.
     #    Play rejects re-uploading an AAB whose versionCode already exists, so this is
     #    the only way to push an existing build to another track without a new version.
     if promote
+      UI.user_error!("Build is already on '#{track}', pass from:<track>") if from == track
+
+      # Without track_promote_to supply reports success but moves nothing.
       upload_to_play_store(
-        track: track,
+        track: from,
+        track_promote_to: track,
         version_code: promote.to_i,
         skip_upload_apk: true,
         skip_upload_aab: true,
@@ -88,7 +94,7 @@ platform :android do
   # ─── fastlane internal ───────────────────────────────────────────────────────
   # Uploads a Release AAB to the Play **Internal testing** track.
   desc "Build & upload a Release AAB to the Internal testing track"
-  desc "Options: skip_bump:true | code_only:true | promote:<code> | skip_upload:true | skip_push:true"
+  desc "Options: skip_bump:true | code_only:true | promote:<code> | from:<track> | skip_upload:true | skip_push:true"
   lane :internal do |options|
     release_to_play(options.merge(track: "internal"))
   end
@@ -96,7 +102,7 @@ platform :android do
   # ─── fastlane closed ─────────────────────────────────────────────────────────
   # Uploads a Release AAB to Closed testing (Alpha).
   desc "Build & upload a Release AAB to Closed testing (Alpha)"
-  desc "Options: skip_bump:true | code_only:true | promote:<code> | skip_upload:true | skip_push:true"
+  desc "Options: skip_bump:true | code_only:true | promote:<code> | from:<track> | skip_upload:true | skip_push:true"
   lane :closed do |options|
     release_to_play(options.merge(track: "alpha"))
   end
@@ -104,7 +110,7 @@ platform :android do
   # ─── fastlane production ─────────────────────────────────────────────────────
   # Uploads a Release AAB to Production.
   desc "Build & upload a Release AAB to Production"
-  desc "Options: skip_bump:true | code_only:true | promote:<code> | skip_upload:true | skip_push:true"
+  desc "Options: skip_bump:true | code_only:true | promote:<code> | from:<track> | skip_upload:true | skip_push:true"
   lane :production do |options|
     release_to_play(options.merge(track: "production"))
   end
