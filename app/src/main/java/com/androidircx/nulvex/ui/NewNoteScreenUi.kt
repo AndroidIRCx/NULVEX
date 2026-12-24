@@ -73,6 +73,8 @@ import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Search
@@ -115,7 +117,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.layout.ContentScale
@@ -244,7 +245,8 @@ internal fun NewNoteScreen(
     var editorSelection by remember { mutableStateOf(TextRange.Zero) }
     var editorHeight by remember { mutableStateOf(300.dp) }
     var showPreview by remember { mutableStateOf(false) }
-    var title by remember { mutableStateOf("") }
+    val titleState = remember { TextFieldState() }
+    var title by titleState
     val editorDensity = LocalDensity.current
     val context = LocalContext.current
     var appliedQuickCreate by remember { mutableStateOf<QuickCreateType?>(null) }
@@ -469,13 +471,12 @@ internal fun NewNoteScreen(
                 // Editable note title (Google Keep style): the header itself is the title
                 // field. Empty = untitled; the clear (X) resets it.
                 BasicTextField(
-                    value = title,
-                    onValueChange = { title = it },
-                    singleLine = true,
+                    state = titleState,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     textStyle = MaterialTheme.typography.titleLarge.copy(color = onSurface),
                     cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                     modifier = Modifier.weight(1f),
-                    decorationBox = { innerTextField ->
+                    decorator = { innerTextField ->
                         if (title.isEmpty()) {
                             Text(
                                 tx("New note"),
